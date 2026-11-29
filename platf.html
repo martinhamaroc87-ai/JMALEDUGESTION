@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JMAL EDUGESTIÓN PRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @media print {
+            aside, header, .no-print { display: none !important; }
+            main { width: 100% !important; height: auto !important; overflow: visible !important; background: white !important; }
+            body { background: white !important; }
+            #matricula-view, #boleta-view { display: block !important; padding: 0 !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex h-screen overflow-hidden">
+
+    <!-- PANTALLA DE LOGIN -->
+    <div id="login-screen" class="fixed inset-0 bg-[#0a192f] z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 border border-blue-100 relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-blue-500 via-indigo-500 to-green-500"></div>
+            
+            <div class="text-center mb-8 pt-2">
+                <div class="inline-flex bg-blue-50 text-blue-600 p-4 rounded-2xl mb-3 shadow-inner">
+                    <i class="fas fa-graduation-cap text-4xl"></i>
+                </div>
+                <h1 class="text-2xl font-black text-[#0a192f]">JMAL EDUGESTIÓN <span class="bg-green-500 text-white text-xs px-2 py-0.5 rounded-full">PRO</span></h1>
+                <p class="text-xs text-gray-500 mt-1">Plataforma Educativa Integral</p>
+            </div>
+
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Usuario</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><i class="fas fa-user"></i></span>
+                        <input type="text" id="login-user" required placeholder="Ingrese su usuario" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-gray-50">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Contraseña</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><i class="fas fa-lock"></i></span>
+                        <input type="password" id="login-pass" required placeholder="••••••••" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none bg-gray-50">
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-blue-500/30 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Menú Lateral (Sidebar) -->
+    <aside class="w-64 bg-[#0a192f] text-white flex flex-col justify-between shrink-0">
+        <div>
+            <!-- Logo -->
+            <div class="h-20 flex items-center px-6 bg-[#061122]">
+                <i class="fas fa-graduation-cap text-3xl mr-3 text-white"></i>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">JMAL EDUGESTIÓN <span class="bg-green-500 text-white text-xs px-2 py-0.5 rounded-full ml-1">PRO</span></h1>
+                    <p class="text-[10px] text-gray-400">Plataforma Educativa</p>
+                </div>
+            </div>
+
+            <!-- Navegación -->
+            <nav class="mt-6 flex flex-col gap-1 px-4" id="main-nav">
+                <button onclick="mostrarVista('dashboard-view', this)" class="nav-btn flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg w-full text-left transition-colors">
+                    <i class="fas fa-home w-6"></i>
+                    <span class="font-medium">Inicio</span>
+                </button>
+                <button onclick="mostrarVista('registro-view', this)" class="nav-btn flex items-center px-4 py-3 text-gray-300 hover:bg-[#112240] hover:text-white rounded-lg w-full text-left transition-colors">
+                    <i class="fas fa-users w-6"></i>
+                    <span class="font-medium text-sm leading-tight">Registro de<br>estudiantes</span>
+                </button>
+                <button onclick="mostrarVista('personal-view', this)" class="nav-btn flex items-center px-4 py-3 text-gray-300 hover:bg-[#112240] hover:text-white rounded-lg w-full text-left transition-colors">
+                    <i class="fas fa-chalkboard-teacher w-6"></i>
+                    <span class="font-medium text-sm leading-tight">Registro de<br>Personal</span>
+                </button>
+                <button onclick="mostrarVista('matricula-view', this)" class="nav-btn flex items-center px-4 py-3 text-gray-300 hover:bg-[#112240] hover:text-white rounded-lg w-full text-left transition-colors">
+                    <i class="fas fa-file-contract w-6"></i>
+                    <span class="font-medium text-sm leading-tight">Ficha de<br>matrícula</span>
+                </button>
+                <button onclick="mostrarVista('qr-view', this)" class="nav-btn flex items-center px-4 py-3 text-gray-300 hover:bg-[#112240] hover:text-white rounded-lg w-full text-left transition-colors">
+                    <i class="fas fa-qrcode w-6"></i>
+                    <span class="font-medium text-sm leading-tight">Asistencia con<br>código QR</span>
+                </button>
+                <button onclick="mostrarVista('calendario-view', this)" class="nav-btn flex items-center px-4 py-3 text-gray-300 hover:bg-[#112240] hover:text-white rounded-lg w-full text-left transition-colors">
+                    <i class="fas fa-calendar-alt w-6"></i>
+                    <span class="font-medium text-sm">Calendario</span>
+                </button>
+                <button onclick="mostrarVista('boleta-view', this)" class="nav-btn flex items-center px-4 py-3 text-gray-300 hover:bg-[#112240] hover:text-white rounded-lg w-full text-left transition-colors">
+                    <i class="fas fa-chart-bar w-6"></i>
+                    <span class="font-medium text-sm leading-tight">Boleta<br>informativa</span>
+                </button>
+            </nav>
+        </div>
+        <div class="p-4 bg-[#061122] flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-user-shield text-green-400"></i>
+                <span class="text-xs font-semibold">Prof. Martin Amaro</span>
+            </div>
+            <button onclick="handleLogout()" class="text-gray-400 hover:text-white text-xs" title="Cerrar Sesión"><i class="fas fa-power-off"></i></button>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- Cabecera -->
+        <header class="h-20 bg-[#0a192f] flex items-center justify-end px-8 shadow-md relative z-10 shrink-0">
+            <div class="flex items-center gap-6">
+                <button class="text-white hover:text-gray-300 relative">
+                    <i class="far fa-bell text-xl"></i>
+                    <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span>
+                </button>
+                <button class="text-white hover:text-gray-300">
+                    <i class="far fa-question-circle text-xl"></i>
+                </button>
+                <div class="flex items-center gap-3 pl-4 border-l border-gray-700">
+                    <img src="https://ui-avatars.com/api/?name=Prof.+Martin+Amaro&background=random" alt="Perfil" class="w-10 h-10 rounded-full border-2 border-white">
+                    <div class="text-right hidden md:block text-white">
+                        <p class="text-sm font-semibold">Prof. Martin Amaro</p>
+                        <p class="text-xs text-gray-400">Administrador</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenedor de Vistas -->
+        <div class="flex-1 overflow-y-auto bg-[#f4f7fc] p-8 custom-scrollbar">
+            
+            <!-- VISTA: DASHBOARD (INICIO) -->
+            <div id="dashboard-view" class="vista-activa">
+                <div class="bg-gradient-to-r from-white to-blue-50 rounded-2xl p-8 mb-8 shadow-sm flex items-center justify-between border border-blue-100">
+                    <div>
+                        <h2 class="text-3xl font-extrabold text-[#0a192f] mb-2">¡Bienvenido a JMAL EDUGESTIÓN PRO![cite: 1]</h2>
+                        <p class="text-gray-600 text-lg">Gestiona de forma integral la matrícula, asistencia y seguimiento académico.[cite: 1]</p>
+                    </div>
+                    <div class="hidden lg:block">
+                        <i class="fas fa-book-reader text-6xl text-blue-500 opacity-80"></i>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div onclick="mostrarVista('registro-view', document.querySelectorAll('.nav-btn')[1])" class="bg-blue-50 border border-blue-200 rounded-2xl p-6 hover:shadow-md transition-shadow cursor-pointer relative group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-blue-500 text-white p-3 rounded-xl"><i class="fas fa-user-friends text-2xl"></i></div>
+                            <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-blue-500 shadow-sm group-hover:bg-blue-500 group-hover:text-white transition-colors"><i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Registro de<br>estudiantes</h3>
+                        <p class="text-sm text-gray-600">Administra la información de tus alumnos.</p>
+                    </div>
+
+                    <div onclick="mostrarVista('personal-view', document.querySelectorAll('.nav-btn')[2])" class="bg-green-50 border border-green-200 rounded-2xl p-6 hover:shadow-md transition-shadow cursor-pointer relative group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-green-500 text-white p-3 rounded-xl"><i class="fas fa-chalkboard-teacher text-2xl"></i></div>
+                            <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-green-500 shadow-sm group-hover:bg-green-500 group-hover:text-white transition-colors"><i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Registro de<br>Personal</h3>
+                        <p class="text-sm text-gray-600">Docentes, directivos y administrativos.</p>
+                    </div>
+
+                    <div onclick="mostrarVista('matricula-view', document.querySelectorAll('.nav-btn')[3])" class="bg-indigo-50 border border-indigo-200 rounded-2xl p-6 hover:shadow-md transition-shadow cursor-pointer relative group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-indigo-500 text-white p-3 rounded-xl"><i class="fas fa-file-signature text-2xl"></i></div>
+                            <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-indigo-500 shadow-sm group-hover:bg-indigo-500 group-hover:text-white transition-colors"><i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Ficha de<br>matrícula</h3>
+                        <p class="text-sm text-gray-600">Ficha SIAGIE completa y oficial.[cite: 3]</p>
+                    </div>
+
+                    <div onclick="mostrarVista('boleta-view', document.querySelectorAll('.nav-btn')[6])" class="bg-amber-50 border border-amber-200 rounded-2xl p-6 hover:shadow-md transition-shadow cursor-pointer relative group">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-amber-500 text-white p-3 rounded-xl"><i class="fas fa-file-invoice text-2xl"></i></div>
+                            <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-amber-500 shadow-sm group-hover:bg-amber-500 group-hover:text-white transition-colors"><i class="fas fa-arrow-right"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Boleta<br>informativa</h3>
+                        <p class="text-sm text-gray-600">Informe de progreso CNEB de 3 niveles.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA: REGISTRO DE ESTUDIANTES -->
+            <div id="registro-view" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-[#0a192f]">Registro de Estudiantes</h2>
+                        <p class="text-gray-600">Ingresa los datos, visualiza por nivel educativo y genera códigos QR.</p>
+                    </div>
+                    <button onclick="mostrarVista('dashboard-view', document.querySelectorAll('.nav-btn')[0])" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 flex items-center gap-2 font-medium transition-colors">
+                        <i class="fas fa-arrow-left"></i> Volver al Inicio
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                    <div class="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-6 h-fit">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
+                            <i class="fas fa-user-plus text-blue-500"></i> Nuevo Estudiante
+                        </h3>
+                        <form id="form-estudiante" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Año Lectivo</label>
+                                <select id="ano-lectivo" required class="w-full border border-gray-300 rounded-lg p-2.5 outline-none text-gray-700 bg-gray-50">
+                                    <option value="2026">2026</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2028">2028</option>
+                                    <option value="2029">2029</option>
+                                    <option value="2030">2030</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">DNI del estudiante</label>
+                                <input type="text" id="dni-estudiante" required maxlength="8" placeholder="Ej. 76543210" class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Nombres</label>
+                                <input type="text" id="nombres" required placeholder="Ej. Juan Carlos" class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Apellidos</label>
+                                <input type="text" id="apellidos" required placeholder="Ej. Pérez Gómez" class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Nivel Educativo</label>
+                                <select id="nivel" required onchange="actualizarGrados()" class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                                    <option value="" disabled selected>Seleccione</option>
+                                    <option value="Inicial">Inicial</option>
+                                    <option value="Primaria">Primaria</option>
+                                    <option value="Secundaria">Secundaria</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-700 mb-1">Grado</label>
+                                    <select id="grado" required class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                                        <option value="" disabled selected>Seleccione</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-700 mb-1">Sección</label>
+                                    <select id="seccion" required class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                                        <option value="" disabled selected>Seleccione</option>
+                                        <option value="A">A</option>
+                                        <option value="B">B</option>
+                                        <option value="C">C</option>
+                                        <option value="D">D</option>
+                                        <option value="E">E</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Apoderado y Teléfono</label>
+                                <input type="text" id="nombre-apoderado" required placeholder="Nombre Apoderado" class="w-full border border-gray-300 rounded-lg p-2 mb-2 outline-none text-xs">
+                                <input type="tel" id="telefono" required placeholder="Teléfono" class="w-full border border-gray-300 rounded-lg p-2 outline-none text-xs">
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center gap-2">
+                                <i class="fas fa-save"></i> Registrar Estudiante y Generar QR
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="xl:col-span-8 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
+                        <div class="p-6 border-b border-gray-200 bg-gray-50 flex flex-col sm:flex-row justify-between items-center gap-4">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <i class="fas fa-list text-blue-500"></i> Directorio de Estudiantes
+                            </h3>
+                            <div class="flex bg-gray-200 p-1 rounded-xl text-xs font-semibold">
+                                <button onclick="filtrarNivel('Todos', this)" class="tab-nivel px-3 py-1.5 rounded-lg bg-blue-600 text-white transition-colors shadow-sm">Todos</button>
+                                <button onclick="filtrarNivel('Inicial', this)" class="tab-nivel px-3 py-1.5 rounded-lg text-gray-600 hover:text-gray-900 transition-colors">Inicial</button>
+                                <button onclick="filtrarNivel('Primaria', this)" class="tab-nivel px-3 py-1.5 rounded-lg text-gray-600 hover:text-gray-900 transition-colors">Primaria</button>
+                                <button onclick="filtrarNivel('Secundaria', this)" class="tab-nivel px-3 py-1.5 rounded-lg text-gray-600 hover:text-gray-900 transition-colors">Secundaria</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto custom-scrollbar flex-1">
+                            <table class="w-full text-left border-collapse min-w-[900px]">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b">
+                                        <th class="px-4 py-4 font-semibold">Estudiante</th>
+                                        <th class="px-4 py-4 font-semibold">Nivel / Grado</th>
+                                        <th class="px-4 py-4 font-semibold">Apoderado</th>
+                                        <th class="px-4 py-4 font-semibold text-center">Código QR[cite: 1]</th>
+                                        <th class="px-4 py-4 font-semibold text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-estudiantes" class="divide-y divide-gray-200 bg-white">
+                                    <tr class="hover:bg-gray-50 transition-colors" data-nivel="Secundaria">
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-medium text-gray-900">Mamani Condori, Luis Alberto</div>
+                                            <div class="text-xs text-gray-500">DNI: 71234567</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <span class="bg-indigo-100 text-indigo-800 py-0.5 px-2 rounded font-medium text-[10px] uppercase">Secundaria</span>
+                                            <div class="text-sm text-gray-600 mt-1">5to "A"</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-medium text-gray-800">Juana Condori</div>
+                                            <div class="text-xs text-gray-500">Telf: 952123456</div>
+                                        </td>
+                                        <td class="px-4 py-4 text-center">
+                                            <button onclick="verQrModal('71234567', 'Mamani Condori, Luis Alberto', 'Estudiante')" class="bg-purple-100 text-purple-700 hover:bg-purple-200 p-2 rounded-lg text-xs font-bold transition-colors">
+                                                <i class="fas fa-qrcode mr-1"></i> Ver QR
+                                            </button>
+                                        </td>
+                                        <td class="px-4 py-4 text-center">
+                                            <button class="text-red-500 hover:text-red-700 bg-red-50 p-1.5 rounded" onclick="this.closest('tr').remove()"><i class="fas fa-trash-alt"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA: REGISTRO DE PERSONAL -->
+            <div id="personal-view" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-[#0a192f]">Registro de Personal</h2>
+                        <p class="text-gray-600">Docentes, directivos y administrativos.</p>
+                    </div>
+                    <button onclick="mostrarVista('dashboard-view', document.querySelectorAll('.nav-btn')[0])" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 flex items-center gap-2 font-medium transition-colors">
+                        <i class="fas fa-arrow-left"></i> Volver al Inicio
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                    <div class="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-6 h-fit">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
+                            <i class="fas fa-user-tie text-green-600"></i> Nuevo Personal
+                        </h3>
+                        <form id="form-personal" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">DNI del Personal</label>
+                                <input type="text" id="personal-dni" required maxlength="8" placeholder="Ej. 40123456" class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Nombres y Apellidos</label>
+                                <input type="text" id="personal-nombres" required placeholder="Ej. Roberto Gomez Quispe" class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Cargo / Rol</label>
+                                <select id="personal-cargo-reg" required class="w-full border border-gray-300 rounded-lg p-2 outline-none">
+                                    <option value="" disabled selected>Seleccione cargo</option>
+                                    <option value="Docente">Docente</option>
+                                    <option value="Directivo">Directivo</option>
+                                    <option value="Administrativo">Personal Administrativo</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Especialidad / Área</label>
+                                <input type="text" id="personal-especialidad" placeholder="Ej. Matemática / Carpintería" class="w-full border border-gray-300 rounded-lg p-2 outline-none text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Teléfono</label>
+                                <input type="tel" id="personal-telf" placeholder="Ej. 987654321" class="w-full border border-gray-300 rounded-lg p-2 outline-none text-xs">
+                            </div>
+                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center gap-2">
+                                <i class="fas fa-save"></i> Registrar Personal y Generar QR[cite: 1]
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="xl:col-span-8 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
+                        <div class="p-6 border-b border-gray-200 bg-gray-50">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <i class="fas fa-id-badge text-green-600"></i> Directorio del Personal Institucional
+                            </h3>
+                        </div>
+                        <div class="overflow-x-auto custom-scrollbar flex-1">
+                            <table class="w-full text-left border-collapse min-w-[800px]">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b">
+                                        <th class="px-4 py-4 font-semibold">Personal</th>
+                                        <th class="px-4 py-4 font-semibold">Cargo</th>
+                                        <th class="px-4 py-4 font-semibold">Especialidad / Área</th>
+                                        <th class="px-4 py-4 font-semibold text-center">Código QR[cite: 1]</th>
+                                        <th class="px-4 py-4 font-semibold text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-personal" class="divide-y divide-gray-200 bg-white">
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-4 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-medium text-gray-900">Prof. Roberto Gomez</div>
+                                            <div class="text-xs text-gray-500">DNI: 40123456</div>
+                                        </td>
+                                        <td class="px-4 py-4 whitespace-nowrap"><span class="bg-green-100 text-green-800 py-0.5 px-2 rounded font-medium text-[10px] uppercase">Docente</span></td>
+                                        <td class="px-4 py-4 text-sm text-gray-600">Educación por el Trabajo</td>
+                                        <td class="px-4 py-4 text-center">
+                                            <button onclick="verQrModal('40123456', 'Prof. Roberto Gomez', 'Docente')" class="bg-purple-100 text-purple-700 hover:bg-purple-200 p-2 rounded-lg text-xs font-bold transition-colors">
+                                                <i class="fas fa-qrcode mr-1"></i> Ver QR
+                                            </button>
+                                        </td>
+                                        <td class="px-4 py-4 text-center">
+                                            <button class="text-red-500 hover:text-red-700 bg-red-50 p-1.5 rounded" onclick="this.closest('tr').remove()"><i class="fas fa-trash-alt"></i></button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA: FICHA DE MATRÍCULA (SIAGIE EXACTA) -->
+            <div id="matricula-view" class="hidden">
+                <div class="flex justify-between items-center mb-6 no-print">
+                    <div>
+                        <h2 class="text-2xl font-bold text-[#0a192f]">Ficha Única de Matrícula (SIAGIE)</h2>
+                        <p class="text-gray-600">Formulario oficial digitalizado con el contenido mínimo exigido.[cite: 3]</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 font-medium transition-colors shadow-sm">
+                            <i class="fas fa-print"></i> Imprimir / Guardar PDF
+                        </button>
+                        <button onclick="mostrarVista('dashboard-view', document.querySelectorAll('.nav-btn')[0])" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 flex items-center gap-2 font-medium transition-colors">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 max-w-5xl mx-auto space-y-8 text-xs text-gray-800">
+                    <div class="text-center border-b pb-4">
+                        <span class="bg-green-100 text-green-800 text-[10px] font-bold px-3 py-1 rounded-full uppercase">Anexo Oficial SIAGIE</span>
+                        <h3 class="text-xl font-black text-[#0a192f] mt-2">CONTENIDO MÍNIMO DE LA FICHA ÚNICA DE MATRÍCULA</h3>
+                        <p class="text-[11px] text-gray-500 mt-1">Los campos con un asterisco (*) no son obligatorios. Es decisión del estudiante o su representante legal si los completa.[cite: 3]</p>
+                    </div>
+
+                    <form class="space-y-6">
+                        <div>
+                            <h4 class="font-bold text-white bg-[#0a192f] p-2 rounded-t-lg">DATOS DE LA IE O PROGRAMA QUE REALIZA EL REGISTRO[cite: 3]</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 border border-t-0 rounded-b-lg bg-gray-50">
+                                <div><label class="font-semibold block mb-1">Nombre del servicio educativo[cite: 3]</label><input type="text" value="I.E. Colegio Peruano Norteamericano Edward Kennedy" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Resolución de creación[cite: 3]</label><input type="text" placeholder="R.D. N°..." class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Código de Institución Educativa (según corresponda)[cite: 3]</label><input type="text" placeholder="Código local" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Código Modular[cite: 3]</label><input type="text" placeholder="Código modular" class="w-full border rounded p-1.5 bg-white"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-white bg-blue-600 p-2 rounded-t-lg">DATOS PERSONALES DEL NNA, JOVEN O ADULTO[cite: 3]</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 border border-t-0 rounded-b-lg bg-gray-50">
+                                <div><label class="font-semibold block mb-1">Apellido paterno[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Apellido materno[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Nombre(s)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Sexo[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>MASCULINO</option><option>FEMENINO</option></select></div>
+                                <div><label class="font-semibold block mb-1">Fecha de nacimiento (DD / MM / AAAA)[cite: 3]</label><input type="text" placeholder="DD/MM/AAAA" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Lugar de nacimiento (DEPARTAMENTO / PROVINCIA / DISTRITO)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Código de ubigeo del lugar de nacimiento[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Tipo de documento de identidad (DNI / CÓDIGO DE ESTUDIANTE / CE / PTP / OTRO)[cite: 3]</label><input type="text" value="DNI" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Número de documento de identidad[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Lengua materna (incluye la lengua de señas)[cite: 3]</label><input type="text" value="Castellano" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Segunda lengua*[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Autoidentificación étnica* (QUECHUA / AIMARA / INDÍGENA... / AFRODESCENDIENTE / OTRO)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Tiene discapacidad (SI / NO)[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>NO</option><option>SI</option></select></div>
+                                <div><label class="font-semibold block mb-1">Tiene Certificado de discapacidad o informe psicopedagógico (SI / NO)[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>NO</option><option>SI</option></select></div>
+                                <div><label class="font-semibold block mb-1">Tipo de discapacidad (INTELECTUAL / FÍSICA / TEA / VISUAL / AUDITIVA / SORDOCEGUERA / OTRAS)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Grado de discapacidad (DEPENDE DEL TIPO DE DISCAPACIDAD)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Código o numeración del Certificado o informe (CONDICIONADO AL CAMPO 14)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Teléfono fijo (En caso de ser mayor de edad)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Celular (En caso de ser mayor de edad)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Correo electrónico (En caso de ser mayor de edad)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-white bg-indigo-600 p-2 rounded-t-lg">DOMICILIO/RESIDENCIA ACTUAL DEL NNA, JOVEN O ADULTO[cite: 3]</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 border border-t-0 rounded-b-lg bg-gray-50">
+                                <div class="md:col-span-2"><label class="font-semibold block mb-1">Dirección[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Código de ubigeo de la dirección[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div><label class="font-semibold block mb-1">Dispositivos electr. (SI/NO)[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>SI</option><option>NO</option></select></div>
+                                    <div><label class="font-semibold block mb-1">Acceso internet (SI/NO)[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>SI</option><option>NO</option></select></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-white bg-green-700 p-2 rounded-t-lg">EN CASO EL NNA SEA MENOR DE EDAD - DATOS DE SU REPRESENTANTE LEGAL[cite: 3]</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 border border-t-0 rounded-b-lg bg-gray-50">
+                                <div><label class="font-semibold block mb-1">Apellido paterno[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Apellido materno[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Nombre(s)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Sexo[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>MASCULINO</option><option>FEMENINO</option></select></div>
+                                <div><label class="font-semibold block mb-1">Fecha de nacimiento (DD / MM / AAAA)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Tipo de documento de identidad[cite: 3]</label><input type="text" value="DNI" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Número de documento de identidad[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Lengua materna[cite: 3]</label><input type="text" value="Castellano" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Segunda lengua*[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Autoidentificación étnica*[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div class="md:col-span-2"><label class="font-semibold block mb-1">Relación con el NNA (PADRE / MADRE / ABUELO / OTRO...)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div class="md:col-span-2"><label class="font-semibold block mb-1">Domicilio[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Código de ubigeo del domicilio[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Vive con el NNA (SI / NO)[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>SI</option><option>NO</option></select></div>
+                                <div><label class="font-semibold block mb-1">Teléfono fijo*[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Cuenta con teléfono celular (SI / NO)[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>SI</option><option>NO</option></select></div>
+                                <div><label class="font-semibold block mb-1">Número de teléfono celular[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Correo electrónico*[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-white bg-yellow-600 p-2 rounded-t-lg">EN CASO EL NNA TENGA HERMANOS/AS EN LA IE EN LA QUE SE DESEA MATRICULAR[cite: 3]</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 border border-t-0 rounded-b-lg bg-gray-50">
+                                <div><label class="font-semibold block mb-1">Código del estudiante[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Apellido paterno[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Apellido materno[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Nombre(s)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Tipo de documento de identidad[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Número de documento de identidad[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-white bg-purple-600 p-2 rounded-t-lg">SERVICIO EDUCATIVO SOLICITADO[cite: 3]</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 border border-t-0 rounded-b-lg bg-gray-50">
+                                <div><label class="font-semibold block mb-1">Ingreso (INICIAL / PRIMER GRADO / PRUEBA / CONVALIDACIÓN / REVALIDACIÓN)[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Modalidad (EBR / EBE / EBA)[cite: 3]</label><input type="text" value="EBR" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Nivel[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Ciclo[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Grado/Edad[cite: 3]</label><input type="text" class="w-full border rounded p-1.5 bg-white"></div>
+                                <div><label class="font-semibold block mb-1">Exoneración Educación Religiosa (SI / NO)[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>NO</option><option>SI</option></select></div>
+                                <div><label class="font-semibold block mb-1">Exoneración Educación Física (SI / NO)[cite: 3]</label><select class="w-full border rounded p-1.5 bg-white"><option>NO</option><option>SI</option></select></div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-4 pt-4 no-print">
+                            <button type="button" onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition-colors flex items-center gap-2">
+                                <i class="fas fa-print"></i> Imprimir / Guardar PDF Oficial SIAGIE
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- VISTA: ASISTENCIA CON CÓDIGO QR Y REPORTE SEMANAL -->
+            <div id="qr-view" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-[#0a192f]">Control de Asistencia y Reportes</h2>
+                        <p class="text-gray-600">Escanea códigos QR, registra asistencia manual y consulta reportes diarios o semanales.</p>
+                    </div>
+                    <button onclick="mostrarVista('dashboard-view', document.querySelectorAll('.nav-btn')[0])" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 flex items-center gap-2 font-medium transition-colors">
+                        <i class="fas fa-arrow-left"></i> Volver al Inicio
+                    </button>
+                </div>
+
+                <div class="flex gap-2 mb-6 border-b border-gray-200 pb-4">
+                    <button onclick="cambiarSubpestanaQR('diario', this)" id="btn-tab-diario" class="bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition-colors">
+                        <i class="fas fa-calendar-day mr-2"></i> Registro Diario y Escáner[cite: 1]
+                    </button>
+                    <button onclick="cambiarSubpestanaQR('semanal', this)" id="btn-tab-semanal" class="bg-white border border-gray-300 text-gray-700 px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors">
+                        <i class="fas fa-calendar-week mr-2"></i> Reporte Semanal
+                    </button>
+                </div>
+
+                <!-- SUBPESTAÑA DIARIO -->
+                <div id="subvista-diario">
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 flex items-center justify-between text-xs md:text-sm text-blue-900">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-clock text-xl text-blue-600"></i>
+                            <div>
+                                <span class="font-bold">Horarios Oficiales:</span>
+                                <p class="text-xs text-blue-700 mt-0.5">Docentes/Personal: 7:00 - 7:30 a.m. | Secundaria: 7:00 - 7:45 a.m. | Primaria: 7:30 - 8:00 a.m. (Pasada la hora = Tardanza).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col items-center">
+                            <h3 class="font-bold text-lg text-gray-800 mb-4 flex items-center gap-2 w-full">
+                                <i class="fas fa-camera text-blue-500"></i> Lector de Código QR (Cámara Web)[cite: 1]
+                            </h3>
+                            <div class="relative w-full h-48 bg-black rounded-xl overflow-hidden flex items-center justify-center border-2 border-blue-500">
+                                <video id="video-webcam" autoplay playsinline class="w-full h-full object-cover"></video>
+                                <div class="absolute inset-0 border-4 border-dashed border-blue-400 opacity-40 pointer-events-none"></div>
+                                <div class="absolute w-full h-1 bg-green-500 top-1/2 animate-pulse"></div>
+                            </div>
+                            <div class="flex gap-2 mt-4 w-full">
+                                <button onclick="iniciarCamara()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-1">
+                                    <i class="fas fa-play"></i> Encender Cámara
+                                </button>
+                                <button onclick="apagarCamara()" class="bg-red-500 hover:bg-red-600 text-white text-xs font-semibold py-2.5 px-3 rounded-lg transition-colors flex items-center justify-center">
+                                    <i class="fas fa-stop"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-800 mb-4 flex items-center gap-2">
+                                    <i class="fas fa-user-edit text-purple-600"></i> Registro Manual (Olvido de QR)
+                                </h3>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-700 mb-1">Seleccionar Estudiante o Personal</label>
+                                        <select id="select-asistencia-manual" class="w-full border border-gray-300 rounded-lg p-2 text-xs outline-none focus:ring-2 focus:ring-purple-500">
+                                            <option value="" disabled selected>-- Seleccione persona --</option>
+                                        </select>
+                                    </div>
+                                    <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-xs text-gray-600">
+                                        <i class="fas fa-info-circle text-purple-600 mr-1"></i> El sistema evaluará el horario automáticamente al registrar.
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="registrarAsistenciaManualGeneral()" class="mt-4 w-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2">
+                                <i class="fas fa-check-circle"></i> Registrar Asistencia Manual
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+                        <div class="p-6 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                    <i class="fas fa-clipboard-list text-blue-500"></i> Registro de Asistencia Diario
+                                </h3>
+                                <p class="text-xs text-gray-500" id="fecha-actual-txt"></p>
+                            </div>
+                            <button onclick="limpiarAsistenciasHoy()" class="text-xs text-red-600 hover:text-red-800 font-medium bg-red-50 px-3 py-1.5 rounded-lg border border-red-200">
+                                <i class="fas fa-trash-alt mr-1"></i> Limpiar Diario
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b">
+                                        <th class="px-6 py-3 font-semibold">Hora</th>
+                                        <th class="px-6 py-3 font-semibold">Apellidos y Nombres</th>
+                                        <th class="px-6 py-3 font-semibold">Tipo</th>
+                                        <th class="px-6 py-3 font-semibold">Detalle</th>
+                                        <th class="px-6 py-3 font-semibold text-center">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-asistencias" class="divide-y divide-gray-200 bg-white">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-3 text-sm text-gray-600">07:20 a. m.</td>
+                                        <td class="px-6 py-3 text-sm font-medium text-gray-900">Mamani Condori, Luis Alberto</td>
+                                        <td class="px-6 py-3 text-sm text-gray-600"><span class="bg-blue-100 text-blue-800 text-[10px] px-2 py-0.5 rounded font-semibold">Estudiante</span></td>
+                                        <td class="px-6 py-3 text-sm text-gray-600">Secundaria - 5to "A"</td>
+                                        <td class="px-6 py-3 text-center"><span class="bg-green-100 text-green-800 text-xs px-2.5 py-1 rounded-full font-bold">Presente</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUBPESTAÑA REPORTE SEMANAL -->
+                <div id="subvista-semanal" class="hidden">
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                    <i class="fas fa-calendar-week text-blue-600"></i> Resumen y Reporte Semanal de Asistencias
+                                </h3>
+                                <p class="text-xs text-gray-500 mt-1">Consolidado acumulado de asistencias y tardanzas de la semana escolar actual.</p>
+                            </div>
+                            <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-2 shadow-sm">
+                                <i class="fas fa-print"></i> Imprimir Reporte Semanal
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto custom-scrollbar">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b">
+                                        <th class="px-6 py-3 font-semibold">Apellidos y Nombres</th>
+                                        <th class="px-6 py-3 font-semibold">Tipo / Cargo</th>
+                                        <th class="px-6 py-3 font-semibold text-center">Total Presente</th>
+                                        <th class="px-6 py-3 font-semibold text-center">Total Tardanzas</th>
+                                        <th class="px-6 py-3 font-semibold text-center">Asistencia Acumulada</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-reporte-semanal" class="divide-y divide-gray-200 bg-white">
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="px-6 py-3 text-sm font-medium text-gray-900">Mamani Condori, Luis Alberto</td>
+                                        <td class="px-6 py-3 text-sm text-gray-600">Estudiante (5to "A")</td>
+                                        <td class="px-6 py-3 text-center text-sm font-bold text-green-600">4</td>
+                                        <td class="px-6 py-3 text-center text-sm font-bold text-yellow-600">1</td>
+                                        <td class="px-6 py-3 text-center"><span class="bg-green-100 text-green-800 text-xs px-2.5 py-1 rounded-full font-bold">80% (Regular)</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA: CALENDARIO -->
+            <div id="calendario-view" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-[#0a192f]">Calendario Académico y de Actividades</h2>
+                        <p class="text-gray-600">Organiza eventos institucionales, evaluaciones y reuniones.</p>
+                    </div>
+                    <button onclick="mostrarVista('dashboard-view', document.querySelectorAll('.nav-btn')[0])" class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 flex items-center gap-2 font-medium transition-colors">
+                        <i class="fas fa-arrow-left"></i> Volver al Inicio
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                    <div class="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-gray-200 p-6 h-fit">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2 flex items-center gap-2">
+                            <i class="fas fa-calendar-plus text-yellow-600"></i> Programar Actividad
+                        </h3>
+                        <form id="form-evento" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Título del Evento</label>
+                                <input type="text" id="evento-titulo" required placeholder="Ej. Reunión de docentes" class="w-full border border-gray-300 rounded-lg p-2 text-xs outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Fecha</label>
+                                <input type="date" id="evento-fecha" required class="w-full border border-gray-300 rounded-lg p-2 text-xs outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-700 mb-1">Hora</label>
+                                    <input type="time" id="evento-hora" required class="w-full border border-gray-300 rounded-lg p-2 text-xs outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-700 mb-1">Categoría</label>
+                                    <select id="evento-categoria" class="w-full border border-gray-300 rounded-lg p-2 text-xs outline-none">
+                                        <option value="Reunión">Reunión</option>
+                                        <option value="Evaluación">Evaluación</option>
+                                        <option value="Académico">Académico</option>
+                                        <option value="Institucional">Institucional</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Descripción corta</label>
+                                <textarea id="evento-desc" rows="2" placeholder="Detalle del evento..." class="w-full border border-gray-300 rounded-lg p-2 text-xs outline-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-2.5 rounded-lg transition-colors flex justify-center items-center gap-2 text-xs font-bold">
+                                <i class="fas fa-save"></i> Agregar al Calendario
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="xl:col-span-8 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
+                        <div class="p-6 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <i class="fas fa-calendar-check text-yellow-600"></i> Próximos Eventos y Actividades
+                            </h3>
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full">Año Lectivo 2026</span>
+                        </div>
+                        <div class="p-6 overflow-y-auto max-h-[500px] custom-scrollbar">
+                            <div id="lista-eventos" class="space-y-4">
+                                <div class="flex items-start gap-4 p-4 bg-gray-50 border border-gray-200 rounded-xl">
+                                    <div class="bg-blue-100 text-center rounded-xl px-3 py-2 min-w-[4rem] shrink-0">
+                                        <span class="block text-blue-800 font-black text-xl leading-none">06</span>
+                                        <span class="block text-blue-600 text-xs font-bold mt-1">NOV</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between items-start">
+                                            <h4 class="font-bold text-sm text-gray-900">Reunión de docentes</h4>
+                                            <span class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2 py-0.5 rounded">Reunión</span>
+                                        </div>
+                                        <p class="text-xs text-gray-600 mt-1">Planificación y revisión de avances del bimestre.</p>
+                                        <p class="text-[11px] text-gray-400 mt-2"><i class="far fa-clock mr-1"></i> 10:00 a. m.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VISTA: BOLETA INFORMATIVA (CONECTADO A REGISTRO DE ESTUDIANTES - CÁMARA CORREGIDA) -->
+            <div id="boleta-view" class="hidden">
+                <div class="flex justify-between items-center mb-6 no-print bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-500 text-white p-2.5 rounded-lg"><i class="fas fa-filter text-lg"></i></div>
+                        <div>
+                            <h4 class="font-bold text-sm text-amber-900">Seleccionar Estudiante del Registro</h4>
+                            <p class="text-xs text-amber-700">Elija el nivel e identifique al alumno para cargar sus datos en blanco.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 items-center">
+                        <select id="select-nivel-filtro" onchange="actualizarListaEstudiantesBoleta()" class="border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white font-medium outline-none">
+                            <option value="Secundaria">Nivel: Secundaria</option>
+                            <option value="Primaria">Nivel: Primaria</option>
+                            <option value="Inicial">Nivel: Inicial</option>
+                        </select>
+                        <select id="select-estudiante-boleta" onchange="cargarDatosEstudianteBoleta()" class="border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white font-medium outline-none min-w-[220px]">
+                            <option value="" disabled selected>-- Seleccione estudiante --</option>
+                        </select>
+                        <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-medium flex items-center gap-2 shadow-sm">
+                            <i class="fas fa-print"></i> Imprimir
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 max-w-6xl mx-auto space-y-6 text-xs text-gray-800">
+                    
+                    <!-- Encabezado Oficial -->
+                    <div class="border-2 border-gray-800 p-4">
+                        <div class="flex justify-between items-center border-b-2 border-gray-800 pb-3 mb-3">
+                            <div>
+                                <span class="bg-gray-200 text-gray-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">MINISTERIO DE EDUCACIÓN</span>
+                                <h3 class="text-md font-black text-[#0a192f] mt-1">INFORME DE PROGRESO DE LAS COMPETENCIAS DEL ESTUDIANTE - 2026</h3>
+                            </div>
+                            <div class="text-right text-[10px]">
+                                <p><span class="font-bold">DRE:</span> DRE TACNA</p>
+                                <p><span class="font-bold">UGEL:</span> UGEL TACNA</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">
+                            <div><span class="font-bold">Nivel:</span> <input type="text" id="boleta-nivel-txt" value="Secundaria" class="border-b border-gray-400 w-24 bg-transparent font-medium"></div>
+                            <div><span class="font-bold">Grado:</span> <input type="text" id="boleta-grado-txt" value="5to" class="border-b border-gray-400 w-24 bg-transparent font-medium"></div>
+                            <div><span class="font-bold">Sección:</span> <input type="text" id="boleta-seccion-txt" value="A" class="border-b border-gray-400 w-12 bg-transparent font-medium"></div>
+                            <div><span class="font-bold">DNI Estudiante:</span> <input type="text" id="boleta-dni-txt" value="71234567" class="border-b border-gray-400 w-24 bg-transparent font-medium"></div>
+                            <div class="col-span-2 md:col-span-3"><span class="font-bold">Apellidos y Nombres:</span> <input type="text" id="boleta-nombre-txt" value="MAMANI CONDORI, Luis Alberto" class="border-b border-gray-400 w-3/4 bg-transparent font-semibold"></div>
+                            <div><span class="font-bold">Año Lectivo:</span> <input type="text" value="2026" class="border-b border-gray-400 w-16 bg-transparent font-medium"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Competencias (Calificaciones y Conclusiones en Blanco) -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-800 text-[10px]" id="tabla-boleta-cneb">
+                            <thead>
+                                <tr class="bg-gray-200 text-gray-900 font-bold border border-gray-800 text-center">
+                                    <th class="border border-gray-800 p-2 w-1/5">Área curricular</th>
+                                    <th class="border border-gray-800 p-2 w-2/5">Competencias</th>
+                                    <th class="border border-gray-800 p-1 w-10">I BIM</th>
+                                    <th class="border border-gray-800 p-1 w-28">Conclusión descriptiva</th>
+                                    <th class="border border-gray-800 p-1 w-10">II BIM</th>
+                                    <th class="border border-gray-800 p-1 w-28">Conclusión descriptiva</th>
+                                    <th class="border border-gray-800 p-1 w-10">III BIM</th>
+                                    <th class="border border-gray-800 p-1 w-28">Conclusión descriptiva</th>
+                                    <th class="border border-gray-800 p-1 w-10">IV BIM</th>
+                                    <th class="border border-gray-800 p-1 w-28">Conclusión descriptiva</th>
+                                    <th class="border border-gray-800 p-1 w-12 bg-gray-100 font-bold">NL Final</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpo-cneb-boleta">
+                                <!-- Dinámico en blanco -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Leyenda -->
+                    <div class="border border-gray-800 p-3 bg-gray-50 rounded text-[10px] grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div><strong class="text-blue-700">AD:</strong> Logro destacado</div>
+                        <div><strong class="text-green-700">A:</strong> Logro esperado</div>
+                        <div><strong class="text-yellow-700">B:</strong> En proceso</div>
+                        <div><strong class="text-red-700">C:</strong> En inicio</div>
+                    </div>
+
+                    <!-- Comentario y Asistencias -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="border border-gray-800 p-3 rounded flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold bg-gray-100 p-1 mb-2 text-center border border-gray-400">COMENTARIO GENERAL DEL TUTOR</h4>
+                                <textarea rows="3" class="w-full p-2 border border-gray-300 rounded text-xs outline-none bg-transparent" placeholder="Escriba aquí los comentarios generales..."></textarea>
+                            </div>
+                            <div class="mt-3 pt-2 border-t border-gray-400">
+                                <span class="font-bold">Tutor(a):</span> <input type="text" value="Prof. Martin Amaro Cóndor" class="border-b border-gray-400 w-2/3 bg-transparent font-medium">
+                            </div>
+                        </div>
+
+                        <div class="border border-gray-800 p-3 rounded">
+                            <h4 class="font-bold bg-gray-100 p-1 mb-2 text-center border border-gray-400">CONTROL DE ASISTENCIA Y TARDANZAS</h4>
+                            <table class="w-full border-collapse border border-gray-600 text-center text-[10px]">
+                                <tr class="bg-gray-50 font-bold">
+                                    <th class="border border-gray-600 p-1" rowspan="2">Periodo</th>
+                                    <th class="border border-gray-600 p-1" colspan="2">Inasistencia</th>
+                                    <th class="border border-gray-600 p-1" colspan="2">Tardanzas</th>
+                                </tr>
+                                <tr class="bg-gray-50 text-[9px]">
+                                    <th class="border border-gray-600 p-1">Just.</th>
+                                    <th class="border border-gray-600 p-1">Injust.</th>
+                                    <th class="border border-gray-600 p-1">Just.</th>
+                                    <th class="border border-gray-600 p-1">Injust.</th>
+                                </tr>
+                                <tr>
+                                    <td class="border border-gray-600 p-1 font-bold">I BIM</td>
+                                    <td class="border border-gray-600 p-1"><input type="text" value="" class="w-6 text-center bg-transparent"></td>
+                                    <td class="border border-gray-600 p-1"><input type="text" value="" class="w-6 text-center bg-transparent"></td>
+                                    <td class="border border-gray-600 p-1"><input type="text" value="" class="w-6 text-center bg-transparent"></td>
+                                    <td class="border border-gray-600 p-1"><input type="text" value="" class="w-6 text-center bg-transparent"></td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-gray-600 p-1 font-bold">II BIM</td>
+                                    <td class="border border-gray-600 p-1"><input type="text" value="" class="w-6 text-center bg-transparent"></td>
+                                    <td class="border border-gray-600 p-1"><input type="text" value="" class="w-6 text-center bg-transparent"></td>
+                                    <td class="border border-gray-600 p-1"><input type="text" value="" class="w-6 text-center bg-transparent"></td>
+                                    <td class="border border-gray-600 p-1"><input type="text" value="" class="w-6 text-center bg-transparent"></td>
+                                </tr>
+                            </table>
+                            <div class="text-center pt-3 mt-2 border-t border-gray-400">
+                                <div class="w-40 mx-auto border-b border-gray-800 mb-1"></div>
+                                <p class="font-bold">Firma y Sello del Director(a)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL DE CÓDIGO QR -->
+    <div id="qr-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl relative">
+            <button onclick="cerrarQrModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-lg"><i class="fas fa-times"></i></button>
+            <span id="modal-badge-tipo" class="bg-blue-100 text-blue-800 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase">Estudiante</span>
+            <h3 id="modal-nombre" class="text-lg font-bold text-gray-800 mt-2">Nombre Apellido</h3>
+            <p id="modal-dni" class="text-xs text-gray-500 mb-4">DNI: 00000000</p>
+            
+            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 flex justify-center mb-4">
+                <div id="qr-code-container" class="bg-white p-3 rounded-lg shadow-inner">
+                    <i class="fas fa-qrcode text-8xl text-gray-900"></i>
+                </div>
+            </div>
+            
+            <p class="text-[11px] text-gray-500 mb-4">Carnet digital oficial - JMAL EDUGESTIÓN PRO</p>
+            <button onclick="window.print()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 rounded-xl transition-colors flex items-center justify-center gap-2">
+                <i class="fas fa-print"></i> Imprimir Carnet QR
+            </button>
+        </div>
+    </div>
+
+    <!-- Script de interacción y lógica completa -->
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+            const usr = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+
+            if((usr === 'admin' || usr === 'martin.amaro') && pass === '2026') {
+                document.getElementById('login-screen').classList.add('hidden');
+            } else {
+                alert('Usuario o contraseña incorrectos.');
+            }
+        }
+
+        function handleLogout() {
+            if(confirm('¿Desea cerrar sesión?')) {
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('login-pass').value = '';
+                document.getElementById('login-user').value = '';
+            }
+        }
+
+        let listaEstudiantes = [
+            { id: '71234567', nombres: 'Luis Alberto', apellidos: 'Mamani Condori', nivel: 'Secundaria', grado: '5to', seccion: 'A', apoderado: 'Juana Condori', telf: '952123456' }
+        ];
+
+        let listaPersonal = [
+            { id: '40123456', nombres: 'Prof. Roberto Gomez', cargo: 'Docente', especialidad: 'Educación por el Trabajo', telf: '987654321' }
+        ];
+
+        function mostrarVista(idVista, btnElement) {
+            ['dashboard-view', 'registro-view', 'personal-view', 'matricula-view', 'qr-view', 'calendario-view', 'boleta-view'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.add('hidden');
+            });
+            
+            const target = document.getElementById(idVista);
+            if(target) target.classList.remove('hidden');
+
+            const botones = document.querySelectorAll('.nav-btn');
+            botones.forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-gray-300', 'hover:bg-[#112240]', 'hover:text-white');
+            });
+
+            if(btnElement) {
+                btnElement.classList.remove('text-gray-300', 'hover:bg-[#112240]', 'hover:text-white');
+                btnElement.classList.add('bg-blue-600', 'text-white');
+            }
+
+            if(idVista === 'boleta-view') {
+                actualizarListaEstudiantesBoleta();
+            }
+        }
+
+        function actualizarListaEstudiantesBoleta() {
+            const nivelFiltro = document.getElementById('select-nivel-filtro').value;
+            document.getElementById('boleta-nivel-txt').value = nivelFiltro;
+            
+            const selectEst = document.getElementById('select-estudiante-boleta');
+            selectEst.innerHTML = '<option value="" disabled selected>-- Seleccione estudiante --</option>';
+
+            const filtrados = listaEstudiantes.filter(e => e.nivel === nivelFiltro);
+            filtrados.forEach(est => {
+                const opt = document.createElement('option');
+                opt.value = est.id;
+                opt.textContent = `${est.apellidos}, ${est.nombres} (${est.grado} "${est.seccion}")`;
+                selectEst.appendChild(opt);
+            });
+
+            cargarTablaBoletaCNEB(nivelFiltro);
+        }
+
+        function cargarDatosEstudianteBoleta() {
+            const dni = document.getElementById('select-estudiante-boleta').value;
+            const est = listaEstudiantes.find(e => e.id === dni);
+            if(est) {
+                document.getElementById('boleta-dni-txt').value = est.id;
+                document.getElementById('boleta-nombre-txt').value = `${est.apellidos.toUpperCase()}, ${est.nombres}`;
+                document.getElementById('boleta-grado-txt').value = est.grado;
+                document.getElementById('boleta-seccion-txt').value = est.seccion;
+                document.getElementById('boleta-nivel-txt').value = est.nivel;
+                cargarTablaBoletaCNEB(est.nivel);
+            }
+        }
+
+        function cambiarSubpestanaQR(sub, btn) {
+            const btnDiario = document.getElementById('btn-tab-diario');
+            const btnSemanal = document.getElementById('btn-tab-semanal');
+            const divDiario = document.getElementById('subvista-diario');
+            const divSemanal = document.getElementById('subvista-semanal');
+
+            if(sub === 'diario') {
+                btnDiario.className = "bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition-colors";
+                btnSemanal.className = "bg-white border border-gray-300 text-gray-700 px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors";
+                divDiario.classList.remove('hidden');
+                divSemanal.classList.add('hidden');
+            } else {
+                btnSemanal.className = "bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition-colors";
+                btnDiario.className = "bg-white border border-gray-300 text-gray-700 px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-gray-50 transition-colors";
+                divSemanal.classList.remove('hidden');
+                divDiario.classList.add('hidden');
+            }
+        }
+
+        function actualizarGrados() {
+            const nivel = document.getElementById('nivel').value;
+            const gradoSelect = document.getElementById('grado');
+            gradoSelect.innerHTML = '<option value="" disabled selected>Seleccione</option>';
+            let opciones = [];
+
+            if (nivel === 'Inicial') opciones = ['3 años', '4 años', '5 años'];
+            else if (nivel === 'Primaria') opciones = ['1ro', '2do', '3ro', '4to', '5to', '6to'];
+            else if (nivel === 'Secundaria') opciones = ['1ro', '2do', '3ro', '4to', '5to'];
+
+            opciones.forEach(grado => {
+                const option = document.createElement('option');
+                option.value = grado;
+                option.textContent = grado;
+                gradoSelect.appendChild(option);
+            });
+        }
+
+        function filtrarNivel(nivelSeleccionado, btn) {
+            document.querySelectorAll('.tab-nivel').forEach(b => {
+                b.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                b.classList.add('text-gray-600');
+            });
+            btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            btn.classList.remove('text-gray-600');
+
+            const filas = document.querySelectorAll('#tabla-estudiantes tr');
+            filas.forEach(fila => {
+                const nivelFila = fila.getAttribute('data-nivel');
+                if (nivelSeleccionado === 'Todos' || nivelFila === nivelSeleccionado) {
+                    fila.style.display = '';
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+        }
+
+        document.getElementById('form-estudiante').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            const dni = document.getElementById('dni-estudiante').value;
+            const nombres = document.getElementById('nombres').value;
+            const apellidos = document.getElementById('apellidos').value;
+            const nivel = document.getElementById('nivel').value;
+            const grado = document.getElementById('grado').value;
+            const seccion = document.getElementById('seccion').value;
+            const apoderado = document.getElementById('nombre-apoderado').value;
+            const telf = document.getElementById('telefono').value;
+
+            listaEstudiantes.push({ id: dni, nombres, apellidos, nivel, grado, seccion, apoderado, telf });
+            let colorNivel = nivel === 'Inicial' ? "bg-pink-100 text-pink-800" : (nivel === 'Primaria' ? "bg-yellow-100 text-yellow-800" : "bg-indigo-100 text-indigo-800");
+
+            const tbody = document.getElementById('tabla-estudiantes');
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-gray-50 transition-colors";
+            tr.setAttribute('data-nivel', nivel);
+            tr.innerHTML = `
+                <td class="px-4 py-4 whitespace-nowrap">
+                    <div class="text-sm font-medium text-gray-900">${apellidos}, ${nombres}</div>
+                    <div class="text-xs text-gray-500">DNI: ${dni}</div>
+                </td>
+                <td class="px-4 py-4 whitespace-nowrap">
+                    <span class="${colorNivel} py-0.5 px-2 rounded font-medium text-[10px] uppercase">${nivel}</span>
+                    <div class="text-sm text-gray-600 mt-1">${grado} "${seccion}"</div>
+                </td>
+                <td class="px-4 py-4 whitespace-nowrap">
+                    <div class="text-sm font-medium text-gray-800">${apoderado}</div>
+                    <div class="text-xs text-gray-500">Telf: ${telf}</div>
+                </td>
+                <td class="px-4 py-4 text-center">
+                    <button onclick="verQrModal('${dni}', '${apellidos}, ${nombres}', 'Estudiante')" class="bg-purple-100 text-purple-700 hover:bg-purple-200 p-2 rounded-lg text-xs font-bold transition-colors">
+                        <i class="fas fa-qrcode mr-1"></i> Ver QR
+                    </button>
+                </td>
+                <td class="px-4 py-4 text-center">
+                    <button class="text-red-500 hover:text-red-700 bg-red-50 p-1.5 rounded" onclick="this.closest('tr').remove()"><i class="fas fa-trash-alt"></i></button>
+                </td>
+            `;
+            tbody.insertBefore(tr, tbody.firstChild);
+            this.reset();
+            alert('Estudiante registrado y código QR generado con éxito.');
+        });
+
+        document.getElementById('form-personal').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const dni = document.getElementById('personal-dni').value;
+            const nombres = document.getElementById('personal-nombres').value;
+            const cargo = document.getElementById('personal-cargo-reg').value;
+            const especialidad = document.getElementById('personal-especialidad').value;
+            const telf = document.getElementById('personal-telf').value;
+
+            listaPersonal.push({ id: dni, nombres, cargo, especialidad, telf });
+
+            const tbody = document.getElementById('tabla-personal');
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-gray-50 transition-colors";
+            tr.innerHTML = `
+                <td class="px-4 py-4 whitespace-nowrap">
+                    <div class="text-sm font-medium text-gray-900">${nombres}</div>
+                    <div class="text-xs text-gray-500">DNI: ${dni}</div>
+                </td>
+                <td class="px-4 py-4 whitespace-nowrap"><span class="bg-green-100 text-green-800 py-0.5 px-2 rounded font-medium text-[10px] uppercase">${cargo}</span></td>
+                <td class="px-4 py-4 text-sm text-gray-600">${especialidad || 'N/A'}</td>
+                <td class="px-4 py-4 text-center">
+                    <button onclick="verQrModal('${dni}', '${nombres}', '${cargo}')" class="bg-purple-100 text-purple-700 hover:bg-purple-200 p-2 rounded-lg text-xs font-bold transition-colors">
+                        <i class="fas fa-qrcode mr-1"></i> Ver QR
+                    </button>
+                </td>
+                <td class="px-4 py-4 text-center">
+                    <button class="text-red-500 hover:text-red-700 bg-red-50 p-1.5 rounded" onclick="this.closest('tr').remove()"><i class="fas fa-trash-alt"></i></button>
+                </td>
+            `;
+            tbody.insertBefore(tr, tbody.firstChild);
+            this.reset();
+            alert('Personal registrado y código QR generado con éxito.');
+        });
+
+        function verQrModal(dni, nombre, tipo) {
+            document.getElementById('modal-dni').textContent = `DNI: ${dni}`;
+            document.getElementById('modal-nombre').textContent = nombre;
+            document.getElementById('modal-badge-tipo').textContent = tipo;
+            document.getElementById('qr-modal').classList.remove('hidden');
+        }
+
+        function cerrarQrModal() {
+            document.getElementById('qr-modal').classList.add('hidden');
+        }
+
+        // Corrección de la cámara con manejo seguro de errores
+        let videoStream = null;
+        async function iniciarCamara() {
+            try {
+                const videoElement = document.getElementById('video-webcam');
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                videoElement.srcObject = videoStream;
+                alert('Cámara web iniciada correctamente.');
+            } catch (error) {
+                console.error("Error al acceder a la cámara:", error);
+                alert('No se pudo acceder a la cámara. Verifique que esté conectada, que el navegador tenga permisos permitidos y que esté ejecutando el archivo en un entorno seguro (localhost o HTTPS).');
+            }
+        }
+
+        function apagarCamara() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                document.getElementById('video-webcam').srcObject = null;
+                alert('Cámara apagada.');
+            }
+        }
+
+        const areasCNEB = {
+            Secundaria: [
+                { area: "MATEMÁTICA", comps: ["Resuelve problemas de cantidad", "Resuelve problemas de regularidad, equivalencia y cambio", "Resuelve problemas de forma, movimiento y localización", "Resuelve problemas de gestión de datos e incertidumbre"] },
+                { area: "COMUNICACIÓN", comps: ["Se comunica oralmente en su lengua materna", "Lee diversos tipos de textos escritos", "Escribe diversos tipos de textos en su lengua materna"] },
+                { area: "INGLÉS", comps: ["Se comunica oralmente en inglés", "Lee diversos tipos de textos en inglés", "Escribe diversos tipos de textos en inglés"] },
+                { area: "ARTE Y CULTURA", comps: ["Aprecia manifestaciones artístico-culturales", "Crea proyectos desde los lenguajes artísticos"] },
+                { area: "CIENCIAS SOCIALES", comps: ["Construye interpretaciones históricas", "Gestiona responsablemente el espacio y el ambiente", "Gestiona responsablemente los recursos económicos"] },
+                { area: "DESARROLLO PERSONAL, CIUDADANÍA Y CÍVICA", comps: ["Construye su identidad", "Convive y participa democráticamente en la búsqueda del bien común"] },
+                { area: "EDUCACIÓN FÍSICA", comps: ["Se desenvuelve de manera autónoma a través de su motricidad", "Asume una vida saludable"] },
+                { area: "EDUCACIÓN RELIGIOSA", comps: ["Construye su identidad como persona humana, amada por Dios", "Asume la experiencia del encuentro con Dios"] },
+                { area: "CIENCIA Y TECNOLOGÍA", comps: ["Indaga mediante métodos científicos para construir conocimientos", "Explica el mundo físico basándose en conocimientos", "Diseña y construye soluciones tecnológicas"] },
+                { area: "EDUCACIÓN PARA EL TRABAJO", comps: ["Gestiona proyectos de emprendimiento económico o social"] }
+            ],
+            Primaria: [
+                { area: "MATEMÁTICA", comps: ["Resuelve problemas de cantidad", "Resuelve problemas de regularidad y cambio", "Resuelve problemas de forma y localización", "Resuelve problemas de gestión de datos"] },
+                { area: "COMUNICACIÓN", comps: ["Se comunica oralmente en su lengua materna", "Lee diversos tipos de textos", "Escribe diversos tipos de textos"] },
+                { area: "ARTE Y CULTURA", comps: ["Aprecia manifestaciones artístico-culturales", "Crea proyectos desde los lenguajes artísticos"] },
+                { area: "PERSONAL SOCIAL", comps: ["Construye su identidad", "Convive y participa democráticamente", "Construye interpretaciones históricas"] },
+                { area: "CIENCIA Y TECNOLOGÍA", comps: ["Indaga mediante métodos científicos", "Explica el mundo físico basándose en conocimientos"] },
+                { area: "EDUCACIÓN FÍSICA", comps: ["Se desenvuelve de manera autónoma", "Asume una vida saludable"] },
+                { area: "EDUCACIÓN RELIGIOSA", comps: ["Construye su identidad como persona humana", "Asume el encuentro con Dios"] }
+            ],
+            Inicial: [
+                { area: "PERSONAL SOCIAL", comps: ["Construye su identidad", "Convive y participa democráticamente"] },
+                { area: "PSICOMOTRICIDAD", comps: ["Se desenvuelve de manera autónoma a través de su motricidad"] },
+                { area: "COMUNICACIÓN", comps: ["Se comunica oralmente en su lengua materna", "Crea proyectos desde los lenguajes artísticos"] },
+                { area: "MATEMÁTICA", comps: ["Resuelve problemas de cantidad", "Resuelve problemas de forma, movimiento y localización"] },
+                { area: "CIENCIA Y TECNOLOGÍA", comps: ["Indaga mediante métodos científicos para construir conocimientos"] }
+            ]
+        };
+
+        function cargarTablaBoletaCNEB(nivel) {
+            const tbody = document.getElementById('cuerpo-cneb-boleta');
+            tbody.innerHTML = '';
+            const dataset = areasCNEB[nivel] || areasCNEB['Secundaria'];
+
+            dataset.forEach((item) => {
+                const rowCount = item.comps.length;
+                item.comps.forEach((comp, cIndex) => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50";
+                    
+                    let tdArea = '';
+                    if(cIndex === 0) {
+                        tdArea = `<td class="border border-gray-800 p-2 font-bold bg-gray-50 align-middle text-center" rowspan="${rowCount}">${item.area}</td>`;
+                    }
+
+                    tr.innerHTML = `
+                        ${tdArea}
+                        <td class="border border-gray-800 p-1.5">${comp}</td>
+                        <td class="border border-gray-800 p-1 text-center"><input type="text" value="" class="w-full text-center bg-transparent font-bold text-blue-700 outline-none" placeholder=""></td>
+                        <td class="border border-gray-800 p-1"><input type="text" value="" class="w-full bg-transparent outline-none text-[9px] text-gray-600" placeholder=""></td>
+                        <td class="border border-gray-800 p-1 text-center"><input type="text" value="" class="w-full text-center bg-transparent font-bold text-blue-700 outline-none" placeholder=""></td>
+                        <td class="border border-gray-800 p-1"><input type="text" value="" class="w-full bg-transparent outline-none text-[9px] text-gray-600" placeholder=""></td>
+                        <td class="border border-gray-800 p-1 text-center"><input type="text" value="" class="w-full text-center bg-transparent font-bold text-yellow-600 outline-none" placeholder=""></td>
+                        <td class="border border-gray-800 p-1"><input type="text" value="" class="w-full bg-transparent outline-none text-[9px] text-gray-600" placeholder=""></td>
+                        <td class="border border-gray-800 p-1 text-center"><input type="text" value="" class="w-full text-center bg-transparent font-bold text-blue-700 outline-none" placeholder=""></td>
+                        <td class="border border-gray-800 p-1"><input type="text" value="" class="w-full bg-transparent outline-none text-[9px] text-gray-600" placeholder=""></td>
+                        ${cIndex === 0 ? `<td class="border border-gray-800 p-1 text-center font-bold bg-gray-100 align-middle" rowspan="${rowCount}"><input type="text" value="" class="w-full text-center bg-transparent font-black text-green-700 outline-none text-sm" placeholder=""></td>` : ''}
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            actualizarListaEstudiantesBoleta();
+        });
+    </script>
+</body>
+</html>
